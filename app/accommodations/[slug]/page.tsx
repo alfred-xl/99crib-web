@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AirVent, Archive, Bath, BedDouble, BookOpen, CalendarDays, Check, Cctv, Droplets, Dumbbell, House, LampDesk, Map, MapPin, MessageCircle, Refrigerator, ShieldCheck, Sparkles, Tag, Tv, UsersRound, Utensils, Wifi, Zap, type LucideIcon } from "lucide-react";
+import { AirVent, Archive, Bath, BedDouble, BookOpen, CalendarDays, Check, Cctv, Droplets, Dumbbell, Fan, Flame, House, Info, LampDesk, Map, MapPin, MessageCircle, Refrigerator, ShieldCheck, Sparkles, Tag, Trees, Tv, UsersRound, Utensils, WashingMachine, Wifi, Zap, type LucideIcon } from "lucide-react";
 import DownloadBanner from "@/components/DownloadBanner";
 import ListingGallery from "@/components/ListingGallery";
+import ListingVideo from "@/components/ListingVideo";
 import RelatedListings from "@/components/RelatedListings";
 import ShareListingButton from "@/components/ShareListingButton";
 import { listings } from "@/data/listings";
@@ -23,17 +24,36 @@ const factIcons: Record<string, LucideIcon> = {
 };
 const amenityIcons: Record<string, LucideIcon> = {
   "Air conditioning": AirVent,
+  "Air conditioning at night": AirVent,
+  "24-hour security": ShieldCheck,
+  "Ceiling fans": Fan,
+  "Private bathroom": Bath,
+  "Cleaning service": Sparkles,
+  Freezer: Refrigerator,
+  "Garden and open terrace": Trees,
+  "Gas cooker": Flame,
+  "Generator, 7–12am daily": Zap,
+  "Kitchen and dining area": Utensils,
+  "Laundry facilities": WashingMachine,
+  "Reading and study area": BookOpen,
+  "Water supply": Droplets,
+  "Basic items provided": Archive,
   "Bunk beds": BedDouble,
   "CCTV and security": Cctv,
   Cafeteria: Utensils,
   "Common lounge": House,
   "Common-area cleaning": Sparkles,
   "Electricity and water": Droplets,
+  "Gas refilled monthly": Flame,
   Fridge: Refrigerator,
   Gym: Dumbbell,
   Kitchenette: Utensils,
+  "Near UNILAG First Gate": MapPin,
   "On-site management": ShieldCheck,
   "Power backup": Zap,
+  "Constant electricity": Zap,
+  "Regular water supply": Droplets,
+  Security: ShieldCheck,
   "Shoe rack and shelves": Archive,
   "Smart TV": Tv,
   "Study desk": LampDesk,
@@ -63,7 +83,10 @@ export async function generateMetadata({ params }: PageProps) {
     description: listing.metaDescription,
     path: `/accommodations/${listing.slug}`,
     absoluteTitle: true,
-    image: listing.images[0] ? { url: listing.images[0].url, alt: listing.images[0].caption } : undefined,
+    image: (() => {
+      const cover = listing.images[0] ?? listing.cover;
+      return cover ? { url: cover.url, alt: cover.caption } : undefined;
+    })(),
   });
 }
 
@@ -75,6 +98,8 @@ export default async function AccommodationDetailPage({ params }: PageProps) {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(listing.mapQuery)}`;
   const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(listing.mapQuery)}&output=embed`;
   const universityUrl = `/accommodations/?university=${encodeURIComponent(listing.university)}#listings`;
+  const whatsappUrl = `https://wa.me/2349060915430?text=${encodeURIComponent(`Hi 99 Crib, I'd like to book ${listing.property} - ${listing.room}.`)}`;
+  const videoLabel = `Video tour of ${listing.room} at ${listing.property}`;
   const enquiryUrl = `mailto:support@99crib.com?subject=${encodeURIComponent(`Question about ${listing.property} - ${listing.room}`)}`;
 
   return (
@@ -113,7 +138,7 @@ export default async function AccommodationDetailPage({ params }: PageProps) {
             <ShareListingButton title={`${listing.property} · ${listing.room}`} />
           </div>
 
-          <ListingGallery key={listing.slug} images={listing.images} property={listing.property} noPhotoNote={listing.noPhotoNote} />
+          <ListingGallery key={listing.slug} images={listing.images} property={listing.property} noPhotoNote={listing.noPhotoNote} video={listing.video} videoLabel={videoLabel} />
 
           <div className="mt-12 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
             <div className="min-w-0 space-y-8">
@@ -143,13 +168,11 @@ export default async function AccommodationDetailPage({ params }: PageProps) {
                 ))}
               </section>
 
-              {listing.video && (
-                <section aria-label={`${listing.property} video tour`} className="overflow-hidden rounded-[1.25rem] border border-gray-200 bg-white p-6 sm:p-[1.9rem]">
-                  <h2 className="mb-4 text-[1.2rem] font-extrabold text-navy">Video tour</h2>
-                  <video controls preload="none" poster={listing.video.poster} className="aspect-video w-full rounded-2xl bg-black" aria-label={`Video tour of ${listing.room} at ${listing.property}`}>
-                    <source src={listing.video.src} type="video/mp4" />
-                    Your browser does not support this video.
-                  </video>
+              {/* Listings without photos already show the tour at the top, in the gallery. */}
+              {listing.video && listing.images.length > 0 && (
+                <section aria-labelledby="video-tour" className="overflow-hidden rounded-[1.25rem] border border-gray-200 bg-white p-6 sm:p-[1.9rem]">
+                  <h2 id="video-tour" className="mb-4 text-[1.2rem] font-extrabold text-navy">Video tour</h2>
+                  <ListingVideo video={listing.video} label={videoLabel} />
                 </section>
               )}
 
@@ -167,6 +190,20 @@ export default async function AccommodationDetailPage({ params }: PageProps) {
                   })}
                 </ul>
               </section>
+
+              {listing.notes && listing.notes.length > 0 && (
+                <section aria-labelledby="good-to-know" className="rounded-[1.25rem] border border-gray-200 bg-white p-6 sm:p-[1.9rem]">
+                  <h2 id="good-to-know" className="mb-4 text-[1.2rem] font-extrabold text-navy">Good to know</h2>
+                  <ul className="space-y-3">
+                    {listing.notes.map((note) => (
+                      <li key={note} className="flex items-start gap-3 text-[0.95rem] leading-[1.8] text-gray-600">
+                        <Info aria-hidden="true" className="mt-1 shrink-0 text-brand" size={19} strokeWidth={1.8} />
+                        {note}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
               <section aria-labelledby="location" className="rounded-[1.25rem] border border-gray-200 bg-white p-6 sm:p-[1.9rem]">
                 <h2 id="location" className="mb-4 text-[1.2rem] font-extrabold text-navy">Location</h2>
@@ -231,6 +268,19 @@ export default async function AccommodationDetailPage({ params }: PageProps) {
                   {listing.price && <span className="ml-1 text-lg font-medium text-gray-500">{listing.price.period}</span>}
                 </p>
                 <p className="mt-2 text-gray-500">{listing.unitLine}</p>
+                {listing.plans && listing.plans.length > 0 && (
+                  <div className="mt-5">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Other stay lengths</p>
+                    <dl className="mt-2 grid grid-cols-2 gap-2">
+                      {listing.plans.map((plan) => (
+                        <div key={plan.label} className="rounded-xl bg-section px-3 py-2.5">
+                          <dt className="text-xs text-gray-500">{plan.label}</dt>
+                          <dd className="mt-0.5 font-bold text-navy">{plan.amount}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
                 {listing.summary.length > 0 && (
                   <dl className="mt-6 space-y-3 border-t border-gray-100 pt-5">
                     {listing.summary.map((item) => (
@@ -248,8 +298,8 @@ export default async function AccommodationDetailPage({ params }: PageProps) {
                   </dl>
                 )}
                 {listing.estimatedTotal && <p className="mt-5 text-sm leading-6 text-gray-500">Estimate only. The exact amount, including any property fees, is shown in the app before you pay.</p>}
-                {listing.price && <a href="#download" className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3.5 font-semibold text-white shadow-lg shadow-brand/20 transition-colors hover:bg-brand-dark">
-                  <Check aria-hidden="true" size={20} /> Book in the 99 Crib app
+                {listing.price && <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3.5 font-semibold text-white shadow-lg shadow-brand/20 transition-colors hover:bg-brand-dark">
+                  <Check aria-hidden="true" size={20} /> Book now on WhatsApp
                 </a>}
                 <a href={enquiryUrl} className={`flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold ${listing.price ? "mt-3 border border-gray-200 text-navy hover:border-brand/30 hover:text-brand" : "mt-6 bg-brand text-white hover:bg-brand-dark"}`}>
                   <MessageCircle aria-hidden="true" size={20} /> Ask about this room

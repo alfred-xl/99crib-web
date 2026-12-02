@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Expand, ImageOff, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, CirclePlay, Expand, ImageOff, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import ListingVideo from "@/components/ListingVideo";
+import type { ListingVideo as ListingVideoData } from "@/data/listings";
 
 type GalleryImage = { url: string; caption: string };
 
-export default function ListingGallery({ images, property, noPhotoNote }: { images: GalleryImage[]; property: string; noPhotoNote?: string }) {
+export default function ListingGallery({ images, property, noPhotoNote, video, videoLabel }: { images: GalleryImage[]; property: string; noPhotoNote?: string; video?: ListingVideoData; videoLabel?: string }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -65,10 +67,21 @@ export default function ListingGallery({ images, property, noPhotoNote }: { imag
     };
   }, [lightboxOpen, images.length]);
 
+  // No photos yet, but there is a tour: lead with the video instead of a placeholder.
+  if (images.length === 0 && video) {
+    return (
+      <section aria-label={`${property} video tour`} className="mt-8">
+        <ListingVideo video={video} label={videoLabel ?? `Video tour of ${property}`} />
+        <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-gray-500"><CirclePlay aria-hidden="true" size={15} /> Video tour of {property}. Press play to watch.</p>
+        {noPhotoNote && <p className="mt-2 text-sm text-gray-600">{noPhotoNote}</p>}
+      </section>
+    );
+  }
+
   if (images.length === 0) {
     return (
       <section aria-label={`${property} photos`} className="mt-8">
-        <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-3xl bg-brand-light px-6 text-center text-brand sm:aspect-[16/9] lg:aspect-[2/1]">
+        <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-3xl bg-brand-light px-6 py-10 text-center text-brand sm:min-h-56">
           <ImageOff aria-hidden="true" size={42} strokeWidth={1.5} />
           <p className="text-lg font-semibold">Photos coming soon</p>
           {noPhotoNote && <p className="max-w-md text-sm text-gray-600">{noPhotoNote}</p>}

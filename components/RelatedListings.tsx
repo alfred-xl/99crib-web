@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ImageOff, Images, ShieldCheck } from "lucide-react";
+import { ArrowRight, CirclePlay, ImageOff, Images, ShieldCheck } from "lucide-react";
 import FeaturedListingsCarousel from "@/components/FeaturedListingsCarousel";
 import ListingPrice from "@/components/ListingPrice";
 import { listings, type Listing } from "@/data/listings";
 
 function RelatedCard({ listing }: { listing: Listing }) {
   const href = `/accommodations/${listing.slug}`;
-  const cover = listing.images[0];
+  const cover = listing.images[0] ?? listing.cover;
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-colors hover:border-brand/40">
@@ -27,6 +27,11 @@ function RelatedCard({ listing }: { listing: Listing }) {
             </span>
           )}
           <span className="absolute right-3 top-3 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-sm">{listing.roomType}</span>
+          {listing.video && (
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-navy/85 px-2.5 py-1 text-xs font-semibold text-white">
+              <CirclePlay aria-hidden="true" size={14} /> Video tour
+            </span>
+          )}
           {listing.images.length > 0 && (
             <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-navy/85 px-2.5 py-1 text-xs font-semibold text-white">
               <Images aria-hidden="true" size={14} /> {listing.images.length}
