@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AirVent, Archive, Bath, BedDouble, BookOpen, CalendarDays, Check, Cctv, Droplets, Dumbbell, Fan, Flame, House, Info, LampDesk, Map, MapPin, MessageCircle, Refrigerator, ShieldCheck, Sparkles, Tag, Trees, Tv, UsersRound, Utensils, WashingMachine, Wifi, Zap, type LucideIcon } from "lucide-react";
 import DownloadBanner from "@/components/DownloadBanner";
 import ListingGallery from "@/components/ListingGallery";
+import ListingPriceBox from "@/components/ListingPriceBox";
 import ListingVideo from "@/components/ListingVideo";
 import RelatedListings from "@/components/RelatedListings";
 import ShareListingButton from "@/components/ShareListingButton";
@@ -98,7 +99,6 @@ export default async function AccommodationDetailPage({ params }: PageProps) {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(listing.mapQuery)}`;
   const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(listing.mapQuery)}&output=embed`;
   const universityUrl = `/accommodations/?university=${encodeURIComponent(listing.university)}#listings`;
-  const whatsappUrl = `https://wa.me/2349060915430?text=${encodeURIComponent(`Hi 99 Crib, I'd like to book ${listing.property} - ${listing.room}.`)}`;
   const videoLabel = `Video tour of ${listing.room} at ${listing.property}`;
   const enquiryUrl = `mailto:support@99crib.com?subject=${encodeURIComponent(`Question about ${listing.property} - ${listing.room}`)}`;
 
@@ -262,54 +262,16 @@ export default async function AccommodationDetailPage({ params }: PageProps) {
             </div>
 
             <aside className="lg:sticky lg:top-24" aria-label="Price and booking summary">
-              <div className="rounded-[1.4rem] border border-gray-200 bg-white p-[1.6rem] shadow-xl shadow-brand/10">
-                <p className="text-[2rem] font-extrabold leading-tight text-navy">
-                  {listing.price?.amount ?? "Price on request"}
-                  {listing.price && <span className="ml-1 text-lg font-medium text-gray-500">{listing.price.period}</span>}
-                </p>
-                <p className="mt-2 text-gray-500">{listing.unitLine}</p>
-                {listing.plans && listing.plans.length > 0 && (
-                  <div className="mt-5">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Other stay lengths</p>
-                    <dl className="mt-2 grid grid-cols-2 gap-2">
-                      {listing.plans.map((plan) => (
-                        <div key={plan.label} className="rounded-xl bg-section px-3 py-2.5">
-                          <dt className="text-xs text-gray-500">{plan.label}</dt>
-                          <dd className="mt-0.5 font-bold text-navy">{plan.amount}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                )}
-                {listing.summary.length > 0 && (
-                  <dl className="mt-6 space-y-3 border-t border-gray-100 pt-5">
-                    {listing.summary.map((item) => (
-                      <div key={item.label} className="flex justify-between gap-3 text-sm sm:text-base">
-                        <dt className="text-gray-600">{item.label}</dt>
-                        <dd className="shrink-0 font-semibold text-navy">{item.value}</dd>
-                      </div>
-                    ))}
-                    {listing.estimatedTotal && (
-                      <div className="flex justify-between gap-3 border-t border-dashed border-gray-200 pt-4 text-lg font-bold">
-                        <dt className="text-navy">Estimated total</dt>
-                        <dd className="text-brand">{listing.estimatedTotal}</dd>
-                      </div>
-                    )}
-                  </dl>
-                )}
-                {listing.estimatedTotal && <p className="mt-5 text-sm leading-6 text-gray-500">Estimate only. The exact amount, including any property fees, is shown in the app before you pay.</p>}
-                {listing.price && <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3.5 font-semibold text-white shadow-lg shadow-brand/20 transition-colors hover:bg-brand-dark">
-                  <Check aria-hidden="true" size={20} /> Book now on WhatsApp
-                </a>}
-                <a href={enquiryUrl} className={`flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold ${listing.price ? "mt-3 border border-gray-200 text-navy hover:border-brand/30 hover:text-brand" : "mt-6 bg-brand text-white hover:bg-brand-dark"}`}>
-                  <MessageCircle aria-hidden="true" size={20} /> Ask about this room
-                </a>
+              <ListingPriceBox
+                listing={{ property: listing.property, room: listing.room, price: listing.price, unitLine: listing.unitLine, summary: listing.summary, estimatedTotal: listing.estimatedTotal, plans: listing.plans, fees: listing.fees }}
+                enquiryUrl={enquiryUrl}
+              >
                 <ul className="mt-6 space-y-3 text-sm leading-6 text-gray-600">
                   <li className="flex items-start gap-2"><ShieldCheck aria-hidden="true" className="mt-0.5 shrink-0 text-green-600" size={19} />Payments are held in escrow through Rubies Payment until move-in is confirmed.</li>
                   <li className="flex items-start gap-2"><Check aria-hidden="true" className="mt-0.5 shrink-0 text-green-600" size={19} /><span>Refunds are available before move-in. <Link href="/terms" className="text-brand hover:underline">Read the terms.</Link></span></li>
                   <li className="flex items-start gap-2"><Check aria-hidden="true" className="mt-0.5 shrink-0 text-green-600" size={19} />Pay only inside the app, never to a landlord or agent directly.</li>
                 </ul>
-              </div>
+              </ListingPriceBox>
             </aside>
           </div>
           <RelatedListings current={listing} />

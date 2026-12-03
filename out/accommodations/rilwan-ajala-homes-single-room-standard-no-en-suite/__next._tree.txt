@@ -1,6 +1,6 @@
-:HL["/_next/static/chunks/0hjve_72oq3tb.css","style"]
+:HL["/_next/static/chunks/3byqa4ebh5r82.css","style"]
 :HL["/_next/static/media/d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"rilwan-ajala-homes-single-room-standard-no-en-suite","s":[]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"accommodations","h":131136,"c":"$Q2"}]]
-0:{"b":"AlTwq9kmljz7Vx3fUTksG","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"pohFz6LzvqCzEscWuL1FQ","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}

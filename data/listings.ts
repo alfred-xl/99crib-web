@@ -4,8 +4,11 @@
 export type ListingImage = { url: string; caption: string };
 // width/height are the video's real pixel size, so portrait phone tours keep their shape.
 export type ListingVideo = { src: string; poster: string; width: number; height: number };
-// Other stay lengths a property offers, shown under the main price (e.g. 6 or 3 months).
-export type ListingPlan = { label: string; amount: string };
+// A stay length a renter can pick on the listing page. The first plan is the default and
+// should match `price`, which cards, sorting and filters keep using.
+export type ListingPlan = { id: string; label: string; period: string; unitLine: string; amount: string; value: number };
+// Fees added on top of the chosen plan's rent: a share of the rent (`rate`) or a fixed `amount`.
+export type ListingFee = { label: string; rate?: number; amount?: number };
 
 export type Listing = {
   id: number;
@@ -35,6 +38,7 @@ export type Listing = {
   landlord: { name: string; image: string; subtitle: string; verified: boolean };
   price: { amount: string; period: string; value: number } | null;
   plans?: ListingPlan[];
+  fees?: ListingFee[];
   // Practical points a renter should know before booking, shown as "Good to know".
   notes?: string[];
   unitLine: string;
@@ -153,7 +157,7 @@ export const listings: Listing[] = [
         "value": "₦950,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦47,500"
       },
       {
@@ -276,7 +280,7 @@ export const listings: Listing[] = [
         "value": "₦1,050,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦52,500"
       },
       {
@@ -405,7 +409,7 @@ export const listings: Listing[] = [
         "value": "₦1,850,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦92,500"
       },
       {
@@ -534,7 +538,7 @@ export const listings: Listing[] = [
         "value": "₦1,950,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦97,500"
       },
       {
@@ -666,7 +670,7 @@ export const listings: Listing[] = [
         "value": "₦2,150,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦107,500"
       },
       {
@@ -802,7 +806,7 @@ export const listings: Listing[] = [
         "value": "₦2,250,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦112,500"
       },
       {
@@ -897,7 +901,7 @@ export const listings: Listing[] = [
         "value": "₦750,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦37,500"
       },
       {
@@ -992,7 +996,7 @@ export const listings: Listing[] = [
         "value": "₦1,200,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦60,000"
       },
       {
@@ -1087,7 +1091,7 @@ export const listings: Listing[] = [
         "value": "₦2,300,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦115,000"
       },
       {
@@ -1152,7 +1156,7 @@ export const listings: Listing[] = [
     "lead": "A private student hostel in Somolu, near UNILAG. Come with only your clothes and foodstuff; every other basic item is provided.",
     "paragraphs": [
       "A bed space in a room shared by four students. The hostel is mixed and open to male and female students.",
-      "Rent is ₦50,000 a month, with a one-time service fee of ₦50,000. Watch the video tour above to see the building and rooms."
+      "Rent is ₦50,000 a month. Watch the video tour above to see the building and rooms."
     ],
     "amenities": [
       "Basic items provided"
@@ -1180,11 +1184,11 @@ export const listings: Listing[] = [
         "value": "₦50,000"
       },
       {
-        "label": "Service fee (one-time)",
-        "value": "₦50,000"
+        "label": "99 Crib fee (5%)",
+        "value": "₦2,500"
       }
     ],
-    "estimatedTotal": "₦100,000",
+    "estimatedTotal": "₦52,500",
     "metaTitle": "Algorithm Private Hostel, Bed space, 4-person shared room near University of Lagos",
     "metaDescription": "Bed space in a 4-person room at Algorithm Private Hostel, Somolu, near UNILAG. ₦50,000 per month. Bring only clothes and food. Watch the video tour and book with 99 Crib."
   },
@@ -1266,11 +1270,15 @@ export const listings: Listing[] = [
         "value": "₦60,000"
       },
       {
+        "label": "99 Crib fee (5%)",
+        "value": "₦3,000"
+      },
+      {
         "label": "Service charge (one-time)",
         "value": "₦60,000"
       }
     ],
-    "estimatedTotal": "₦120,000",
+    "estimatedTotal": "₦123,000",
     "metaTitle": "Algorithm Private Hostel 002, Bed space near University of Lagos",
     "metaDescription": "Bed space at Algorithm Private Hostel 002, Somolu, near UNILAG. ₦60,000 per month, gas refilled monthly. Bring only your clothes. Watch the video tour and book with 99 Crib."
   },
@@ -1399,12 +1407,38 @@ export const listings: Listing[] = [
     },
     "plans": [
       {
-        "label": "6 months",
-        "amount": "₦764,000"
+        "id": "11-months",
+        "label": "11 months",
+        "period": "/11 months",
+        "unitLine": "Per bed space, for an 11-month stay",
+        "amount": "₦1,200,000",
+        "value": 1200000
       },
       {
+        "id": "6-months",
+        "label": "6 months",
+        "period": "/6 months",
+        "unitLine": "Per bed space, for a 6-month stay",
+        "amount": "₦764,000",
+        "value": 764000
+      },
+      {
+        "id": "3-months",
         "label": "3 months",
-        "amount": "₦436,000"
+        "period": "/3 months",
+        "unitLine": "Per bed space, for a 3-month stay",
+        "amount": "₦436,000",
+        "value": 436000
+      }
+    ],
+    "fees": [
+      {
+        "label": "99 Crib fee (5%)",
+        "rate": 0.05
+      },
+      {
+        "label": "Registration and caution fee",
+        "amount": 30000
       }
     ],
     "unitLine": "Per bed space, for an 11-month stay",
@@ -1414,7 +1448,7 @@ export const listings: Listing[] = [
         "value": "₦1,200,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦60,000"
       },
       {
@@ -1543,12 +1577,38 @@ export const listings: Listing[] = [
     },
     "plans": [
       {
-        "label": "6 months",
-        "amount": "₦700,000"
+        "id": "11-months",
+        "label": "11 months",
+        "period": "/11 months",
+        "unitLine": "Per bed space, for an 11-month stay",
+        "amount": "₦1,100,000",
+        "value": 1100000
       },
       {
+        "id": "6-months",
+        "label": "6 months",
+        "period": "/6 months",
+        "unitLine": "Per bed space, for a 6-month stay",
+        "amount": "₦700,000",
+        "value": 700000
+      },
+      {
+        "id": "3-months",
         "label": "3 months",
-        "amount": "₦400,000"
+        "period": "/3 months",
+        "unitLine": "Per bed space, for a 3-month stay",
+        "amount": "₦400,000",
+        "value": 400000
+      }
+    ],
+    "fees": [
+      {
+        "label": "99 Crib fee (5%)",
+        "rate": 0.05
+      },
+      {
+        "label": "Registration and caution fee",
+        "amount": 30000
       }
     ],
     "unitLine": "Per bed space, for an 11-month stay",
@@ -1558,7 +1618,7 @@ export const listings: Listing[] = [
         "value": "₦1,100,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦55,000"
       },
       {
@@ -1687,12 +1747,38 @@ export const listings: Listing[] = [
     },
     "plans": [
       {
-        "label": "6 months",
-        "amount": "₦668,000"
+        "id": "11-months",
+        "label": "11 months",
+        "period": "/11 months",
+        "unitLine": "Per bed space, for an 11-month stay",
+        "amount": "₦1,050,000",
+        "value": 1050000
       },
       {
+        "id": "6-months",
+        "label": "6 months",
+        "period": "/6 months",
+        "unitLine": "Per bed space, for a 6-month stay",
+        "amount": "₦668,000",
+        "value": 668000
+      },
+      {
+        "id": "3-months",
         "label": "3 months",
-        "amount": "₦382,000"
+        "period": "/3 months",
+        "unitLine": "Per bed space, for a 3-month stay",
+        "amount": "₦382,000",
+        "value": 382000
+      }
+    ],
+    "fees": [
+      {
+        "label": "99 Crib fee (5%)",
+        "rate": 0.05
+      },
+      {
+        "label": "Registration and caution fee",
+        "amount": 30000
       }
     ],
     "unitLine": "Per bed space, for an 11-month stay",
@@ -1702,7 +1788,7 @@ export const listings: Listing[] = [
         "value": "₦1,050,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦52,500"
       },
       {
@@ -1831,12 +1917,38 @@ export const listings: Listing[] = [
     },
     "plans": [
       {
-        "label": "6 months",
-        "amount": "₦636,000"
+        "id": "11-months",
+        "label": "11 months",
+        "period": "/11 months",
+        "unitLine": "Per bed space, for an 11-month stay",
+        "amount": "₦1,000,000",
+        "value": 1000000
       },
       {
+        "id": "6-months",
+        "label": "6 months",
+        "period": "/6 months",
+        "unitLine": "Per bed space, for a 6-month stay",
+        "amount": "₦636,000",
+        "value": 636000
+      },
+      {
+        "id": "3-months",
         "label": "3 months",
-        "amount": "₦364,000"
+        "period": "/3 months",
+        "unitLine": "Per bed space, for a 3-month stay",
+        "amount": "₦364,000",
+        "value": 364000
+      }
+    ],
+    "fees": [
+      {
+        "label": "99 Crib fee (5%)",
+        "rate": 0.05
+      },
+      {
+        "label": "Registration and caution fee",
+        "amount": 30000
       }
     ],
     "unitLine": "Per bed space, for an 11-month stay",
@@ -1846,7 +1958,7 @@ export const listings: Listing[] = [
         "value": "₦1,000,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦50,000"
       },
       {
@@ -1969,12 +2081,38 @@ export const listings: Listing[] = [
     },
     "plans": [
       {
-        "label": "6 months",
-        "amount": "₦955,000"
+        "id": "11-months",
+        "label": "11 months",
+        "period": "/11 months",
+        "unitLine": "Per room, for an 11-month stay",
+        "amount": "₦1,500,000",
+        "value": 1500000
       },
       {
+        "id": "6-months",
+        "label": "6 months",
+        "period": "/6 months",
+        "unitLine": "Per room, for a 6-month stay",
+        "amount": "₦955,000",
+        "value": 955000
+      },
+      {
+        "id": "3-months",
         "label": "3 months",
-        "amount": "₦545,000"
+        "period": "/3 months",
+        "unitLine": "Per room, for a 3-month stay",
+        "amount": "₦545,000",
+        "value": 545000
+      }
+    ],
+    "fees": [
+      {
+        "label": "99 Crib fee (5%)",
+        "rate": 0.05
+      },
+      {
+        "label": "Registration and caution fee",
+        "amount": 30000
       }
     ],
     "unitLine": "Per room, for an 11-month stay",
@@ -1984,7 +2122,7 @@ export const listings: Listing[] = [
         "value": "₦1,500,000"
       },
       {
-        "label": "Service fee (5%)",
+        "label": "99 Crib fee (5%)",
         "value": "₦75,000"
       },
       {
