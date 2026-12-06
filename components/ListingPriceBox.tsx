@@ -23,7 +23,7 @@ function naira(value: number) {
 }
 
 type PriceBoxProps = {
-  listing: Pick<Listing, "property" | "room" | "price" | "unitLine" | "summary" | "estimatedTotal" | "plans" | "fees">;
+  listing: Pick<Listing, "property" | "room" | "price" | "unitLine" | "summary" | "estimatedTotal" | "plans" | "planLegend" | "fees">;
   enquiryUrl: string;
   children?: ReactNode;
 };
@@ -49,18 +49,18 @@ export default function ListingPriceBox({ listing, enquiryUrl, children }: Price
   let estimatedTotal = listing.estimatedTotal;
   if (plan) {
     const fees = (listing.fees ?? []).map((fee) => ({ label: fee.label, value: fee.rate ? Math.round(plan.value * fee.rate) : fee.amount ?? 0 }));
-    summary = [{ label: `Rent (${plan.label})`, value: plan.amount }, ...fees.map((fee) => ({ label: fee.label, value: naira(fee.value) }))];
+    summary = [{ label: plan.rentLabel ?? `Rent (${plan.label})`, value: plan.amount }, ...fees.map((fee) => ({ label: fee.label, value: naira(fee.value) }))];
     estimatedTotal = naira(plan.value + fees.reduce((total, fee) => total + fee.value, 0));
   }
 
-  const message = `Hi 99 Crib, I'd like to book ${listing.property} - ${listing.room}${plan ? ` for ${plan.label}` : ""}.`;
+  const message = `Hi 99 Crib, I'd like to book ${listing.property} - ${listing.room}${plan ? ` ${plan.bookingNote ?? `for ${plan.label}`}` : ""}.`;
   const whatsappUrl = `https://wa.me/${BOOKING_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
   return (
     <div className="rounded-[1.4rem] border border-gray-200 bg-white p-[1.6rem] shadow-xl shadow-brand/10">
       {hasPlans && (
         <fieldset className="mb-5">
-          <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Stay length</legend>
+          <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">{listing.planLegend ?? "Stay length"}</legend>
           <div className="grid gap-1 rounded-xl bg-section p-1" style={{ gridTemplateColumns: `repeat(${plans.length}, minmax(0, 1fr))` }}>
             {plans.map((item) => (
               <label key={item.id} className="relative">
@@ -72,7 +72,7 @@ export default function ListingPriceBox({ listing, enquiryUrl, children }: Price
                   onChange={() => choosePlan(item.id)}
                   className="peer sr-only"
                 />
-                <span className="block cursor-pointer rounded-lg px-2 py-2 text-center text-sm font-semibold text-gray-600 transition-colors hover:text-navy peer-checked:bg-white peer-checked:text-brand peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40">
+                <span className={`block cursor-pointer whitespace-nowrap rounded-lg py-2 text-center font-semibold text-gray-600 transition-colors hover:text-navy peer-checked:bg-white peer-checked:text-brand peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 ${plans.length > 3 ? "px-1 text-[0.8rem]" : "px-2 text-sm"}`}>
                   {item.label}
                 </span>
               </label>

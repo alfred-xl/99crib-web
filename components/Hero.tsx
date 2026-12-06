@@ -1,4 +1,5 @@
 import Image from "next/image";
+import AppDownloadButton from "@/components/AppDownloadButton";
 
 export default function Hero() {
   return (
@@ -46,14 +47,14 @@ export default function Hero() {
 
           <div className="hero-downloads flex flex-wrap items-center gap-3">
             <span className="text-xs text-white/60">Download the app:</span>
-            <a href="https://apps.apple.com/ng/app/99crib/id6737815547" target="_blank" rel="noopener noreferrer" className="hero-download-link inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-white/20">
+            <AppDownloadButton store="ios" className="hero-download-link inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-white/20">
               <Image src="/images/icons/apple.svg" alt="" width={20} height={20} />
               App Store
-            </a>
-            <a href="https://play.google.com/store/apps/details?id=com.thinkcodedevs.crib" target="_blank" rel="noopener noreferrer" className="hero-download-link inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-white/20">
+            </AppDownloadButton>
+            <AppDownloadButton store="android" className="hero-download-link inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-white/20">
               <Image src="/images/icons/google.svg" alt="" width={20} height={20} />
               Google Play
-            </a>
+            </AppDownloadButton>
           </div>
         </div>
       </div>

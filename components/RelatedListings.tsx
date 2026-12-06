@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CirclePlay, ImageOff, Images, ShieldCheck } from "lucide-react";
 import FeaturedListingsCarousel from "@/components/FeaturedListingsCarousel";
 import ListingPrice from "@/components/ListingPrice";
-import { listings, type Listing } from "@/data/listings";
+import { listings, universitiesOf, universityLabel, type Listing } from "@/data/listings";
 
 function RelatedCard({ listing }: { listing: Listing }) {
   const href = `/accommodations/${listing.slug}`;
@@ -40,7 +40,7 @@ function RelatedCard({ listing }: { listing: Listing }) {
         </div>
       </Link>
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-sm text-gray-500">{listing.university}</p>
+        <p className="text-sm text-gray-500">{universityLabel(listing)}</p>
         <Link href={href} className="mt-2 text-lg font-bold text-navy transition-colors hover:text-brand">{listing.property}</Link>
         <p className="mt-1 text-sm leading-6 text-gray-500">{listing.room} · {listing.area}</p>
         {listing.chips.length > 0 && (
@@ -61,8 +61,10 @@ function RelatedCard({ listing }: { listing: Listing }) {
 
 export default function RelatedListings({ current }: { current: Listing }) {
   const otherListings = listings.filter((listing) => listing.slug !== current.slug);
-  const sameProperty = otherListings.filter((listing) => listing.property === current.property);
-  const sameUniversity = otherListings.filter((listing) => listing.university === current.university);
+  const currentUniversities = universitiesOf(current).map((item) => item.name);
+  const sameUniversity = otherListings.filter((listing) => universitiesOf(listing).some((item) => currentUniversities.includes(item.name)));
+  // A property listed separately per university (Nile and Baze rates) only suggests rooms at the same university's rate.
+  const sameProperty = sameUniversity.filter((listing) => listing.property === current.property);
   const related = (sameProperty.length ? sameProperty : sameUniversity.length ? sameUniversity : otherListings.filter((listing) => listing.roomType === current.roomType)).slice(0, 8);
   if (!related.length) return null;
 

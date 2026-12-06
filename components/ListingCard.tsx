@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CirclePlay, ImageOff, MapPin, ShieldCheck } from "lucide-react";
-import type { Listing } from "@/data/listings";
+import { universityLabel, type Listing, type ListingPlan } from "@/data/listings";
 import ListingPrice from "@/components/ListingPrice";
 
-export default function ListingCard({ listing, featured = false }: { listing: Listing; featured?: boolean }) {
-  const href = `/accommodations/${listing.slug}`;
+// `plan` shows one plan's price (e.g. the filtered university's rate) and opens the page on it.
+export default function ListingCard({ listing, featured = false, plan }: { listing: Listing; featured?: boolean; plan?: ListingPlan }) {
+  const href = `/accommodations/${listing.slug}${plan && plan.id !== listing.plans?.[0]?.id ? `#${plan.id}` : ""}`;
   const cover = listing.images[0] ?? listing.cover;
 
   return (
@@ -43,7 +44,7 @@ export default function ListingCard({ listing, featured = false }: { listing: Li
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
-        <p className="text-xs text-gray-500">{listing.university}</p>
+        <p className="text-xs text-gray-500">{universityLabel(listing)}</p>
         <Link href={href} className="mt-1 block text-base font-bold leading-snug text-navy transition-colors hover:text-brand">
           {listing.room}
         </Link>
@@ -52,7 +53,7 @@ export default function ListingCard({ listing, featured = false }: { listing: Li
           <MapPin aria-hidden="true" size={15} /> {listing.area}
         </p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t border-gray-100 pt-4">
-          <ListingPrice price={listing.price} className="text-sm font-extrabold text-brand" />
+          <ListingPrice price={plan ? { amount: plan.amount, period: plan.period, value: plan.value } : listing.price} className="text-sm font-extrabold text-brand" />
           <Link href={href} className="lcard-cta inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-light px-3 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white group-hover:bg-brand group-hover:text-white">
             View details <ArrowRight aria-hidden="true" size={16} />
           </Link>

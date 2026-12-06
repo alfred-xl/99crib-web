@@ -3,7 +3,7 @@
 import Link from "next/link";
 import SortSelect from "@/components/accommodations/SortSelect";
 import ListingCard from "@/components/ListingCard";
-import { listings } from "@/data/listings";
+import { listings, planForUniversity, universitiesOf } from "@/data/listings";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import Reveal from "@/components/Reveal";
@@ -11,8 +11,9 @@ import Reveal from "@/components/Reveal";
 const selectClass = "w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-navy transition-colors focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15";
 const roomTypeOrder = ["Bed Space", "Single Room", "Shared Room", "En-suite Room", "Mini Flat"];
 const roomTypes = roomTypeOrder.filter((type) => listings.some((listing) => listing.roomType === type));
-const universities = Array.from(new Set(listings.map((listing) => listing.university))).sort((a, b) =>
-  listings.filter((listing) => listing.university === b).length - listings.filter((listing) => listing.university === a).length,
+const servesUniversity = (listing: (typeof listings)[number], name: string) => universitiesOf(listing).some((item) => item.name === name);
+const universities = Array.from(new Set(listings.flatMap((listing) => universitiesOf(listing).map((item) => item.name)))).sort((a, b) =>
+  listings.filter((listing) => servesUniversity(listing, b)).length - listings.filter((listing) => servesUniversity(listing, a)).length,
 );
 
 function singleValue(params: Pick<URLSearchParams, "getAll">, name: string) {
@@ -32,13 +33,15 @@ export default function ListingsSection() {
   const sort = ["low", "high"].includes(rawSort) ? rawSort : "";
   const formKey = JSON.stringify([university, type, price, sort]);
 
+  // With a university chosen, listings priced per university use that university's rate.
+  const priceOf = (listing: (typeof listings)[number]) => planForUniversity(listing, university)?.value ?? listing.price?.value;
   const results = listings
     .filter((listing) => {
       if (!listing.verified) return false;
-      if (university && listing.university !== university) return false;
+      if (university && !servesUniversity(listing, university)) return false;
       if (type && listing.roomType !== type) return false;
       if (price === "0") return true;
-      const value = listing.price?.value;
+      const value = priceOf(listing);
       if (value == null) return false;
       if (price === "1") return value < 500000;
       if (price === "2") return value >= 500000 && value < 1000000;
@@ -48,13 +51,13 @@ export default function ListingsSection() {
     })
     .sort((a, b) => {
       if (!sort) return a.id - b.id;
-      const aPrice = a.price?.value;
-      const bPrice = b.price?.value;
+      const aPrice = priceOf(a);
+      const bPrice = priceOf(b);
       if (aPrice == null) return bPrice == null ? a.id - b.id : 1;
       if (bPrice == null) return -1;
       return (sort === "low" ? aPrice - bPrice : bPrice - aPrice) || a.id - b.id;
     });
-  const universityShort = listings.find((listing) => listing.university === university)?.universityShort;
+  const universityShort = listings.flatMap(universitiesOf).find((item) => item.name === university)?.short;
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8" id="listings">
@@ -108,7 +111,7 @@ export default function ListingsSection() {
 
       {results.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 pb-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {results.map((listing) => <ListingCard key={listing.slug} listing={listing} />)}
+          {results.map((listing) => <ListingCard key={listing.slug} listing={listing} plan={planForUniversity(listing, university)} />)}
         </div>
       ) : (
         <div className="py-20 text-center">

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AirVent, Archive, Bath, BedDouble, BookOpen, CalendarDays, Check, Cctv, Droplets, Dumbbell, Fan, Flame, House, Info, LampDesk, Map, MapPin, MessageCircle, Refrigerator, ShieldCheck, Sparkles, Tag, Trees, Tv, UsersRound, Utensils, WashingMachine, Wifi, Zap, type LucideIcon } from "lucide-react";
+import { AirVent, Archive, Bath, BedDouble, BookOpen, Bus, Car, Coffee, Gamepad2, CalendarDays, Check, Cctv, Droplets, Dumbbell, Fan, Flame, House, Info, LampDesk, Map, MapPin, MessageCircle, Phone, Refrigerator, ShieldCheck, Siren, Sparkles, Sprout, Sun, Tag, Trees, Tv, UsersRound, Utensils, WashingMachine, Wifi, Zap, type LucideIcon } from "lucide-react";
 import DownloadBanner from "@/components/DownloadBanner";
 import ListingGallery from "@/components/ListingGallery";
 import ListingPriceBox from "@/components/ListingPriceBox";
@@ -49,6 +49,27 @@ const amenityIcons: Record<string, LucideIcon> = {
   Fridge: Refrigerator,
   Gym: Dumbbell,
   Kitchenette: Utensils,
+  "Campus shuttle": Bus,
+  "Air conditioning (not 24 hours)": AirVent,
+  "Complimentary breakfast": Coffee,
+  "Fire alarm system": Siren,
+  "Gym equipment": Dumbbell,
+  Housekeeping: Sparkles,
+  "Indoor games": Gamepad2,
+  Kitchen: Utensils,
+  "Organic food garden": Sprout,
+  "Private balcony": House,
+  "Private kitchenette": Utensils,
+  "En-suite bathroom": Bath,
+  "Fan and socket at every bed": Fan,
+  "Laundry service": WashingMachine,
+  "On-site kitchen": Utensils,
+  "Private parlour with sofas, TV and fridge": Tv,
+  "Solar backup power": Sun,
+  "24/7 power supply": Zap,
+  "Free parking": Car,
+  Intercom: Phone,
+  Restaurant: Utensils,
   "Near UNILAG First Gate": MapPin,
   "On-site management": ShieldCheck,
   "Power backup": Zap,
@@ -263,7 +284,7 @@ export default async function AccommodationDetailPage({ params }: PageProps) {
 
             <aside className="lg:sticky lg:top-24" aria-label="Price and booking summary">
               <ListingPriceBox
-                listing={{ property: listing.property, room: listing.room, price: listing.price, unitLine: listing.unitLine, summary: listing.summary, estimatedTotal: listing.estimatedTotal, plans: listing.plans, fees: listing.fees }}
+                listing={{ property: listing.property, room: listing.room, price: listing.price, unitLine: listing.unitLine, summary: listing.summary, estimatedTotal: listing.estimatedTotal, plans: listing.plans, planLegend: listing.planLegend, fees: listing.fees }}
                 enquiryUrl={enquiryUrl}
               >
                 <ul className="mt-6 space-y-3 text-sm leading-6 text-gray-600">

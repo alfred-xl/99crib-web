@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Check, X } from "lucide-react";
 
-// Confirmation pop-up shown after a form is sent (contact form, footer subscribe form).
+// Pop-up for short messages: form confirmations (contact form, footer subscribe form) and
+// the app "coming soon" notice. `icon` replaces the default tick.
 // Uses the browser's own <dialog>, which keeps keyboard focus inside the pop-up and closes
 // on Esc. Clicking the dark area around it also closes it.
-export default function SuccessModal({ open, title, message, onClose }: { open: boolean; title: string; message: string; onClose: () => void }) {
+export default function SuccessModal({ open, title, message, icon, onClose }: { open: boolean; title: string; message: string; icon?: ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const doneRef = useRef<HTMLButtonElement>(null);
   const id = useId(); // the contact page shows two of these (contact form + footer)
@@ -35,7 +36,7 @@ export default function SuccessModal({ open, title, message, onClose }: { open: 
           <X aria-hidden="true" size={18} />
         </button>
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-light text-brand">
-          <Check aria-hidden="true" size={30} strokeWidth={2.5} />
+          {icon ?? <Check aria-hidden="true" size={30} strokeWidth={2.5} />}
         </span>
         <h2 id={`${id}-title`} className="mt-5 text-xl font-bold">{title}</h2>
         <p id={`${id}-message`} className="mt-2 text-sm leading-relaxed text-gray-600">{message}</p>

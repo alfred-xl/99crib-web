@@ -1,4 +1,5 @@
 import Image from "next/image";
+import AppDownloadButton from "@/components/AppDownloadButton";
 import { ShieldCheck } from "lucide-react";
 import Reveal from "@/components/Reveal";
 
@@ -26,14 +27,14 @@ export default function DownloadBanner() {
           Download the 99 Crib app to find accommodation near your campus, with your payment protected until move-in is confirmed.
         </p>
         <div className="mx-auto mt-10 flex max-w-2xl flex-col gap-4 sm:flex-row sm:justify-center">
-          <a href="https://apps.apple.com/ng/app/99crib/id6737815547" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-3 rounded-2xl bg-white px-7 py-4 text-sm font-bold text-brand transition-colors hover:bg-gray-50 sm:min-w-60">
+          <AppDownloadButton store="ios" className="inline-flex items-center justify-center gap-3 rounded-2xl bg-white px-7 py-4 text-sm font-bold text-brand transition-colors hover:bg-gray-50 sm:min-w-60">
             <Image src="/images/icons/apple-brand.svg" alt="" width={22} height={22} />
             Download on App Store
-          </a>
-          <a href="https://play.google.com/store/apps/details?id=com.thinkcodedevs.crib" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-3 rounded-2xl border border-white/30 bg-white/15 px-7 py-4 text-sm font-bold text-white transition-colors hover:bg-white/20 sm:min-w-60">
+          </AppDownloadButton>
+          <AppDownloadButton store="android" className="inline-flex items-center justify-center gap-3 rounded-2xl border border-white/30 bg-white/15 px-7 py-4 text-sm font-bold text-white transition-colors hover:bg-white/20 sm:min-w-60">
             <Image src="/images/icons/google.svg" alt="" width={22} height={22} />
             Get it on Google Play
-          </a>
+          </AppDownloadButton>
         </div>
       </Reveal>
     </section>

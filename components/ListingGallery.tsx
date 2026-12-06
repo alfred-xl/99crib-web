@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import ListingVideo from "@/components/ListingVideo";
 import type { ListingVideo as ListingVideoData } from "@/data/listings";
 
-type GalleryImage = { url: string; caption: string };
+type GalleryImage = { url: string; caption: string; fit?: "contain" };
 
 export default function ListingGallery({ images, property, noPhotoNote, video, videoLabel }: { images: GalleryImage[]; property: string; noPhotoNote?: string; video?: ListingVideoData; videoLabel?: string }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -99,7 +99,14 @@ export default function ListingGallery({ images, property, noPhotoNote, video, v
           aria-label={`Open photo ${selectedIndex + 1} of ${images.length}: ${selected.caption}`}
           className="relative block h-full w-full cursor-zoom-in"
         >
-          <Image src={selected.url} alt={selected.caption} fill priority={selectedIndex === 0} className="object-cover" sizes="(min-width: 1280px) 80vw, 100vw" />
+          {selected.fit === "contain" ? (
+            <>
+              <Image src={selected.url} alt="" fill aria-hidden="true" className="scale-110 object-cover opacity-60 blur-2xl" sizes="40vw" />
+              <Image src={selected.url} alt={selected.caption} fill priority={selectedIndex === 0} className="object-contain" sizes="(min-width: 1280px) 80vw, 100vw" />
+            </>
+          ) : (
+            <Image src={selected.url} alt={selected.caption} fill priority={selectedIndex === 0} className="object-cover" sizes="(min-width: 1280px) 80vw, 100vw" />
+          )}
         </button>
         <span className="absolute bottom-4 left-4 rounded-full bg-black/65 px-3 py-1.5 text-sm text-white">
           {selectedIndex + 1} / {images.length}
