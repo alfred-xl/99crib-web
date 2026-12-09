@@ -1247,7 +1247,12 @@ export const listings: Listing[] = [
       {
         "label": "99 Crib fee (5%)",
         "value": "₦2,500"
+      },
+      {
+        "label": "Service charge (one-time)",
+        "value": "₦50,000"
       }
+      
     ],
     "estimatedTotal": "₦52,500",
     "metaTitle": "Algorithm Private Hostel, Bed space, 4-person shared room near University of Lagos",

@@ -3,4 +3,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"forte-lugard-apartments-room-of-3-studio-nile-university","s":[]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"accommodations","h":131136,"c":"$Q2"}]]
-0:{"b":"WoWjrpOrJ7Bf6rPR427cD","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"AHMJvt8-tSxZS6iSFpEif","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
